@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "BR Accounting → Dino MCP",
+  "version": "1.0.0",
+  "description": "Syncs your authenticated accounting portal session cookies directly to br-accounting-mcp on your Dino server in 1 click.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "accounting-dino-sync@dino-mcp.local",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": [
+    "cookies",
+    "storage"
+  ],
+  "host_permissions": [],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "action": {
+    "default_title": "Sync accounting session to Dino MCP",
+    "default_icon": {
+      "48": "icons/icon.svg"
+    },
+    "default_popup": "popup.html"
+  }
+}

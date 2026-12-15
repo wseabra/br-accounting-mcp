@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BR Accounting → Dino MCP</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div>
+          <h1>BR Accounting → Dino</h1>
+          <div class="subtitle">Sincronização de sessão MCP</div>
+        </div>
+        <button id="toggleSettingsBtn" class="icon-btn" title="Configurações" aria-label="Configurações">⚙</button>
+      </header>
+
+      <div id="permissionBanner" class="feedback err" style="margin-top:0; margin-bottom:10px;">
+        <div>Permissão de acesso aos domínios pendente no Firefox.</div>
+        <button id="grantPermsBtn" class="btn primary small" style="margin-top:8px; width:100%;">
+          Conceder acesso ao Portal e Dino
+        </button>
+      </div>
+
+      <section class="status-grid">
+        <div class="status-card">
+          <div class="label">Firefox (Portal)</div>
+          <div class="status-row">
+            <span id="browserDot" class="dot"></span>
+            <span id="browserStatus" class="status-text">Verificando...</span>
+          </div>
+          <div id="browserDetail" class="detail"></div>
+        </div>
+
+        <div class="status-card">
+          <div class="label">Servidor Dino MCP</div>
+          <div class="status-row">
+            <span id="serverDot" class="dot"></span>
+            <span id="serverStatus" class="status-text">Verificando...</span>
+          </div>
+          <div id="serverDetail" class="detail"></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button id="syncBtn" class="btn primary" disabled>Enviar Sessão para o Dino</button>
+        <div class="secondary-row">
+          <button id="checkBtn" class="btn secondary">Testar Dino</button>
+          <button id="openPortalBtn" class="btn secondary">Abrir Portal</button>
+        </div>
+      </div>
+
+      <div id="feedback" class="feedback" role="status"></div>
+
+      <section id="settingsPanel" class="settings hidden">
+        <h2>Configurações</h2>
+
+        <label class="field">
+          <span>URL do portal contábil</span>
+          <input
+            id="portalUrlInput"
+            type="url"
+            placeholder="https://app.accounting.example.com"
+          />
+        </label>
+
+        <label class="field">
+          <span>URL do serviço no Dino</span>
+          <input
+            id="baseUrlInput"
+            type="url"
+            placeholder="https://mcp.example.com/apps/accounting"
+          />
+        </label>
+
+        <label class="field">
+          <span>Senha do Dashboard Dino (<code>X-Dashboard-Password</code>)</span>
+          <input
+            id="passwordInput"
+            type="password"
+            autocomplete="off"
+            placeholder="Digite a DASHBOARD_PASSWORD do dino-mcp"
+          />
+        </label>
+
+        <label class="checkbox-field">
+          <input id="allCookiesCheckbox" type="checkbox" checked />
+          <span>Enviar todos os cookies do domínio (recomendado: inclui <code>oauth-token</code> + WAF)</span>
+        </label>
+
+        <div class="settings-actions">
+          <button id="saveSettingsBtn" class="btn primary small">Salvar Configurações</button>
+        </div>
+      </section>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

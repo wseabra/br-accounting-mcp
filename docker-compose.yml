@@ -1,0 +1,28 @@
+services:
+  br-accounting-mcp:
+    build: .
+    container_name: br-accounting-mcp
+    restart: unless-stopped
+    # Optional localhost debug port (defaults to 3003 to avoid colliding with dino-mcp:3000, crossmail:3001, conta:3002)
+    ports:
+      - "127.0.0.1:${PORT:-3003}:3000"
+    env_file:
+      - .env
+    environment:
+      PORT: "3000"
+      DATABASE_PATH: /app/data/accounting.db
+    volumes:
+      - ./data:/app/data
+    networks:
+      - dino-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  dino-net:
+    external: true
+    name: dino-net

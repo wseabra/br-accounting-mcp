@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-test/
+data/
+.env
+*.log
+*.xpi
+.DS_Store

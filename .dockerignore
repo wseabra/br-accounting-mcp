@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-test
+data
+.env
+.git
+.github
+tests
+firefox-extension
+*.log

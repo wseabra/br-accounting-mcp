@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BR Accounting MCP — Sessão & Controle</title>
+    <style>
+      :root {
+        --bg: #0b1020;
+        --panel: #131a2e;
+        --panel-2: #1a233d;
+        --border: #263252;
+        --text: #e8eefc;
+        --muted: #93a4c8;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --ok: #10b981;
+        --warn: #f59e0b;
+        --err: #ef4444;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 28px 20px 60px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      h1 { font-size: 1.5rem; margin: 0; }
+      .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--panel);
+      }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+      .badge.active .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+      .badge.expired .dot, .badge.error .dot { background: var(--err); }
+      .badge.unconfigured .dot { background: var(--warn); }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .stat-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+      .stat-val { font-size: 1rem; font-weight: 600; margin-top: 4px; word-break: break-word; }
+
+      h2 { font-size: 1.1rem; margin: 0 0 12px; }
+      textarea {
+        width: 100%;
+        min-height: 110px;
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.85rem;
+        resize: vertical;
+      }
+      textarea:focus { outline: none; border-color: var(--accent); }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 9px 16px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: #fff;
+        background: var(--accent);
+      }
+      button:hover { background: var(--accent-hover); }
+      button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+      button.danger { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+      .msg {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        display: none;
+      }
+      .msg.show { display: block; }
+      .msg.ok { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+      .msg.err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+      .steps {
+        margin: 12px 0 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .steps li { margin-bottom: 4px; }
+      code {
+        background: var(--bg);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.82rem;
+        color: #93c5fd;
+      }
+
+      table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+      th { color: var(--muted); font-weight: 600; }
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .pill.ok { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+      .pill.error { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .chip {
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 0.78rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>BR Accounting MCP</h1>
+          <div class="sub">Gerenciador de sessão por cookie criptografado (AES-256-GCM) &amp; Keepalive</div>
+        </div>
+        <div id="statusBadge" class="badge unconfigured">
+          <span class="dot"></span>
+          <span id="statusText">Carregando...</span>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="card" style="margin-bottom:0">
+          <div class="stat-label">Empresa Ativa</div>
+          <div id="empresaVal" class="stat-val">—</div>
+          <div id="cnpjVal" class="sub"></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="stat-label">Última Validação</div>
+          <div id="lastCheckVal" class="stat-val">—</div>
+          <div id="keepaliveVal" class="sub"></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="stat-label">Cookies Armazenados</div>
+          <div id="cookieCountVal" class="stat-val">0</div>
+          <div id="modeVal" class="sub"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Atualizar Cookie de Login</h2>
+        <div class="sub" style="margin-bottom: 10px;">
+          Aceita o valor puro do header <code>Cookie</code>, a linha <code>Cookie: ...</code>, um comando <strong>Copy as cURL</strong> do Chrome DevTools ou um array JSON de cookies. O valor nunca é exibido novamente após salvo.
+        </div>
+        <textarea
+          id="cookieInput"
+          placeholder="Cole aqui o header Cookie, comando cURL (Copy as cURL) ou JSON de cookies da aba logada em seu portal contábil (ACCOUNTING_BASE_URL)..."
+        ></textarea>
+        <div class="actions">
+          <button id="saveBtn">Salvar e Validar Sessão</button>
+          <button id="testBtn" class="secondary">Testar Sessão Agora</button>
+          <button id="clearBtn" class="danger">Limpar Sessão</button>
+        </div>
+        <div id="feedback" class="msg"></div>
+        <ol class="steps">
+          <li>Faça login normalmente em seu portal contábil (<code>ACCOUNTING_BASE_URL</code>) no navegador.</li>
+          <li>Abra o DevTools (<code>F12</code>) → aba <strong>Network</strong> → clique em qualquer chamada para <code>/api/plataforma/</code> (ex.: <code>dadosempresa/get</code>).</li>
+          <li>Clique com o botão direito → <strong>Copy → Copy as cURL</strong> (ou copie apenas o header <code>Cookie</code>) e cole acima.</li>
+        </ol>
+        <div id="cookieNamesWrap" style="margin-top: 12px; display: none;">
+          <div class="stat-label">Nomes dos cookies salvos (valores ocultos)</div>
+          <div id="cookieNames" class="chips"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tools MCP Expostas</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Descrição</th>
+            </tr>
+          </thead>
+          <tbody id="toolsBody">
+            <tr><td colspan="2" class="sub">Carregando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Auditoria Recente</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Origem</th>
+              <th>Ação</th>
+              <th>Status</th>
+              <th>Detalhe</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody">
+            <tr><td colspan="5" class="sub">Sem eventos ainda.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const BASE_PATH = window.location.pathname.replace(/\/+$/, "");
+
+      async function api(path, opts = {}) {
+        const url = path.startsWith("http") ? path : `${BASE_PATH}${path}`;
+        const res = await fetch(url, {
+          headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+          ...opts,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      function fmtDate(iso) {
+        if (!iso) return "—";
+        try {
+          return new Date(iso).toLocaleString("pt-BR");
+        } catch {
+          return iso;
+        }
+      }
+
+      function showMsg(text, isOk) {
+        const el = document.getElementById("feedback");
+        el.textContent = text;
+        el.className = `msg show ${isOk ? "ok" : "err"}`;
+      }
+
+      function renderStatus(data) {
+        const s = data.session;
+        const svc = data.service;
+        const badge = document.getElementById("statusBadge");
+        const statusText = document.getElementById("statusText");
+        const labels = {
+          active: "Sessão Ativa",
+          expired: "Sessão Expirada",
+          error: "Erro na Sessão",
+          unconfigured: "Não Configurada",
+        };
+        badge.className = `badge ${s.status}`;
+        statusText.textContent = labels[s.status] || s.status;
+
+        document.getElementById("empresaVal").textContent = s.empresa?.razaoSocial || "—";
+        document.getElementById("cnpjVal").textContent = s.empresa?.cnpj
+          ? `CNPJ ${s.empresa.cnpj}${s.empresa.regimeTributario ? " • " + s.empresa.regimeTributario : ""}`
+          : s.lastError || "";
+
+        document.getElementById("lastCheckVal").textContent = fmtDate(s.lastCheckedAt);
+        document.getElementById("keepaliveVal").textContent = svc.keepaliveIntervalMinutes > 0
+          ? `Keepalive a cada ${svc.keepaliveIntervalMinutes} min (último: ${fmtDate(s.lastKeepaliveAt)})`
+          : "Keepalive desativado";
+
+        document.getElementById("cookieCountVal").textContent = String(s.cookieCount || 0);
+        document.getElementById("modeVal").textContent = svc.readOnly
+          ? "Modo: Somente Leitura"
+          : "Modo: Leitura + Escrita (Caixa)";
+
+        const namesWrap = document.getElementById("cookieNamesWrap");
+        const namesEl = document.getElementById("cookieNames");
+        if (Array.isArray(s.cookieNames) && s.cookieNames.length > 0) {
+          namesWrap.style.display = "block";
+          namesEl.innerHTML = s.cookieNames.map((n) => `<span class="chip">${n}</span>`).join("");
+        } else {
+          namesWrap.style.display = "none";
+        }
+      }
+
+      async function refreshAll() {
+        try {
+          const [statusData, toolsData, auditData] = await Promise.all([
+            api("/api/status"),
+            api("/api/tools"),
+            api("/api/audit?limit=25"),
+          ]);
+          renderStatus(statusData);
+
+          const toolsBody = document.getElementById("toolsBody");
+          toolsBody.innerHTML = (toolsData.tools || [])
+            .map(
+              (t) =>
+                `<tr><td><code>accounting__${t.name}</code></td><td>${t.description}</td></tr>`,
+            )
+            .join("");
+
+          const auditBody = document.getElementById("auditBody");
+          if (!auditData.entries || auditData.entries.length === 0) {
+            auditBody.innerHTML = '<tr><td colspan="5" class="sub">Sem eventos ainda.</td></tr>';
+          } else {
+            auditBody.innerHTML = auditData.entries
+              .map(
+                (e) =>
+                  `<tr>
+                    <td>${fmtDate(e.timestamp)}</td>
+                    <td>${e.source}</td>
+                    <td><code>${e.action}</code></td>
+                    <td><span class="pill ${e.status}">${e.status}</span></td>
+                    <td>${e.detail || "—"}</td>
+                  </tr>`,
+              )
+              .join("");
+          }
+        } catch (err) {
+          showMsg(`Erro ao carregar painel: ${err.message}`, false);
+        }
+      }
+
+      document.getElementById("saveBtn").addEventListener("click", async () => {
+        const input = document.getElementById("cookieInput");
+        const cookie = input.value.trim();
+        if (!cookie) {
+          showMsg("Cole o cookie antes de salvar.", false);
+          return;
+        }
+        const btn = document.getElementById("saveBtn");
+        btn.disabled = true;
+        try {
+          const res = await api("/api/session/cookie", {
+            method: "POST",
+            body: JSON.stringify({ cookie, userAgent: navigator.userAgent }),
+          });
+          input.value = "";
+          if (res.authenticated) {
+            showMsg(`Sessão autenticada e salva com sucesso (${res.session.empresa?.razaoSocial || "ok"})!`, true);
+          } else {
+            showMsg(`Cookie salvo, mas a validação falhou: ${res.session.lastError || "sessão inválida/expirada"}`, false);
+          }
+          await refreshAll();
+        } catch (err) {
+          showMsg(err.message, false);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("testBtn").addEventListener("click", async () => {
+        const btn = document.getElementById("testBtn");
+        btn.disabled = true;
+        try {
+          const res = await api("/api/session/check", { method: "POST" });
+          showMsg(
+            res.authenticated
+              ? `Sessão válida (${res.session.empresa?.razaoSocial || "ok"}).`
+              : `Sessão inativa: ${res.session.lastError || "não configurada ou expirada"}`,
+            res.authenticated,
+          );
+          await refreshAll();
+        } catch (err) {
+          showMsg(err.message, false);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", async () => {
+        if (!confirm("Remover o cookie e encerrar a sessão armazenada no servidor?")) return;
+        const btn = document.getElementById("clearBtn");
+        btn.disabled = true;
+        try {
+          await api("/api/session", { method: "DELETE" });
+          showMsg("Sessão removida com sucesso.", true);
+          await refreshAll();
+        } catch (err) {
+          showMsg(err.message, false);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      refreshAll();
+    </script>
+  </body>
+</html>
